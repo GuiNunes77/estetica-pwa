@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clientes (Teste)</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 24px;
+      margin: 0 0 4px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #64748b;
+      margin: 0 0 20px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .nome {
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .info {
+      font-size: 14px;
+      color: #475569;
+      margin: 0;
+    }
+    .data {
+      font-size: 12px;
+      color: #64748b;
+      margin: 4px 0 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Clientes (Teste)</h1>
+    <p class="subtitle">Dados vindos direto do Supabase REST API</p>
+    <div id="lista">Carregando...</div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://sjxucvyjrlqqpezpeani.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_GGOE7Le8NTIGPD-2d1uV9w_I4W7Bd_K";
+
+    async function carregarClientes() {
+      const listaEl = document.getElementById("lista");
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/clientes_teste?select=*&order=id.asc`, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+        });
+
+        if (!res.ok) {
+          throw new Error(`Erro ${res.status}: ${res.statusText}`);
+        }
+
+        const clientes = await res.json();
+
+        if (clientes.length === 0) {
+          listaEl.innerHTML = `<div class="card"><p class="info">Nenhum cliente encontrado.</p></div>`;
+          return;
+        }
+
+        listaEl.innerHTML = clientes
+          .map(
+            (c) => `
+              <div class="card">
+                <p class="nome">${c.nome}</p>
+                <p class="info">Tel: ${c.telefone}</p>
+                ${c.data_nascimento ? `<p class="data">Nascimento: ${c.data_nascimento}</p>` : ""}
+              </div>
+            `
+          )
+          .join("");
+      } catch (err) {
+        listaEl.innerHTML = `<div class="card"><p class="info">Erro ao carregar: ${err.message}</p></div>`;
+      }
+    }
+
+    carregarClientes();
+  </script>
+</body>
+</html>
