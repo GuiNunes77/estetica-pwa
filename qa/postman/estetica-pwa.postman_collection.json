@@ -1,0 +1,410 @@
+{
+  "info": {
+    "_postman_id": "d7fa846c-2bd2-4630-8930-e243c1c5fc87",
+    "name": "Estetica PWA - Supabase API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60764806",
+    "_collection_link": "https://go.postman.co/collection/60764806-d7fa846c-2bd2-4630-8930-e243c1c5fc87?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "estetica-pwa",
+      "item": [
+        {
+          "name": "01- Auth",
+          "item": [
+            {
+              "name": "login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is under 3000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response has access token and bearer type\", function () {",
+                      "    const json = pm.response.json();",
+                      "    pm.expect(json.access_token).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(json.token_type).to.eql(\"bearer\");",
+                      "    pm.expect(json.refresh_token).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(json.expires_in).to.be.a(\"number\");",
+                      "});",
+                      "",
+                      "pm.test(\"User object is valid\", function () {",
+                      "    const user = pm.response.json().user;",
+                      "    pm.expect(user).to.be.an(\"object\");",
+                      "    pm.expect(user.id).to.be.a(\"string\");",
+                      "    pm.expect(user.email).to.be.a(\"string\").and.include(\"@\");",
+                      "    pm.expect(user.role).to.eql(\"authenticated\");",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "pm.environment.set(\"access_token\", json.access_token);"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"email\": \"{{email_admin}}\",\r\n    \"password\": \"{{pwd_admin}}\"\r\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/v1/token?grant_type=password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "v1",
+                    "token"
+                  ],
+                  "query": [
+                    {
+                      "key": "grant_type",
+                      "value": "password"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid-login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Status code is 400\", function () {",
+                      "    pm.response.to.have.status(400);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is under 3000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "pm.test(\"Response has error details\", function () {",
+                      "    pm.expect(json.error_code).to.eql(\"invalid_credentials\");",
+                      "    pm.expect(json.msg).to.be.a(\"string\").and.not.empty;",
+                      "});",
+                      "",
+                      "pm.test(\"No tokens or user object are leaked on error\", function () {",
+                      "    pm.expect(json.access_token).to.be.undefined;",
+                      "    pm.expect(json.refresh_token).to.be.undefined;",
+                      "    pm.expect(json.user).to.be.undefined;",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"email\": \"{{email_fake}}\",\r\n    \"password\": \"{{pwd_fake}}\"\r\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/auth/v1/token?grant_type=password",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "v1",
+                    "token"
+                  ],
+                  "query": [
+                    {
+                      "key": "grant_type",
+                      "value": "password"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "logout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 204\", function () {",
+                      "    pm.response.to.have.status(204);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is under 3000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response body is empty\", function () {",
+                      "    pm.expect(pm.response.text()).to.be.empty;",
+                      "});",
+                      "",
+                      "// Limpa o token salvo no environment após o logout",
+                      "if (pm.response.code === 204) {",
+                      "    pm.environment.unset(\"access_token\");",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/v1/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "v1",
+                    "logout"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "02- Templates & RLS",
+          "item": [
+            {
+              "name": "mensagens-template",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const json = pm.response.json();",
+                      "",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is under 3000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "pm.test(\"Returns all 4 initial templates\", function () {",
+                      "    pm.expect(json).to.be.an(\"array\").with.lengthOf(4);",
+                      "",
+                      "    const tipos = json.map(item => item.tipo);",
+                      "    pm.expect(tipos).to.have.members([",
+                      "        \"ANIVERSARIO\",",
+                      "        \"RETORNO\",",
+                      "        \"LEMBRETE\",",
+                      "        \"POS_ATENDIMENTO\"",
+                      "    ]);",
+                      "});",
+                      "",
+                      "pm.test(\"Each template has valid structure\", function () {",
+                      "    json.forEach(item => {",
+                      "        pm.expect(item.id).to.be.a(\"string\").and.not.empty;",
+                      "        pm.expect(item.user_id).to.be.a(\"string\").and.not.empty;",
+                      "        pm.expect(item.titulo).to.be.a(\"string\").and.not.empty;",
+                      "        pm.expect(item.conteudo).to.be.a(\"string\").and.not.empty;",
+                      "        pm.expect(item.ativo).to.be.a(\"boolean\");",
+                      "    });",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_templates",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_templates"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "mensagens-template-notoken",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 401 or 200 empty (RLS block)\", function () {",
+                      "    // O Supabase com PostgREST pode retornar 401 (se não houver permissão anon)",
+                      "    // ou 200 com array vazio [] (se RLS bloquear todas as linhas para anon).",
+                      "    pm.expect([200, 401]).to.include(pm.response.code);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is under 3000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "pm.test(\"No template data is exposed without token\", function () {",
+                      "    const json = pm.response.json();",
+                      "    if (pm.response.code === 200) {",
+                      "        pm.expect(json).to.be.an(\"array\").that.is.empty;",
+                      "    } else {",
+                      "        pm.expect(json).to.be.an(\"object\");",
+                      "        pm.expect(json.message).to.be.a(\"string\").and.not.empty;",
+                      "    }",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_templates",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_templates"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{access_token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {},
+            "exec": [
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
