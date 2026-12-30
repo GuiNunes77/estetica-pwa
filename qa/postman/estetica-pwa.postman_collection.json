@@ -14,89 +14,6 @@
           "name": "01- Auth",
           "item": [
             {
-              "name": "login",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "pm.test(\"Status code is 200\", function () {",
-                      "    pm.response.to.have.status(200);",
-                      "});",
-                      "",
-                      "pm.test(\"Response time is under 3000ms\", function () {",
-                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
-                      "});",
-                      "",
-                      "pm.test(\"Response is JSON\", function () {",
-                      "    pm.response.to.have.header(\"Content-Type\");",
-                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                      "});",
-                      "",
-                      "pm.test(\"Response has access token and bearer type\", function () {",
-                      "    const json = pm.response.json();",
-                      "    pm.expect(json.access_token).to.be.a(\"string\").and.not.empty;",
-                      "    pm.expect(json.token_type).to.eql(\"bearer\");",
-                      "    pm.expect(json.refresh_token).to.be.a(\"string\").and.not.empty;",
-                      "    pm.expect(json.expires_in).to.be.a(\"number\");",
-                      "});",
-                      "",
-                      "pm.test(\"User object is valid\", function () {",
-                      "    const user = pm.response.json().user;",
-                      "    pm.expect(user).to.be.an(\"object\");",
-                      "    pm.expect(user.id).to.be.a(\"string\");",
-                      "    pm.expect(user.email).to.be.a(\"string\").and.include(\"@\");",
-                      "    pm.expect(user.role).to.eql(\"authenticated\");",
-                      "});",
-                      "",
-                      "const json = pm.response.json();",
-                      "pm.environment.set(\"access_token\", json.access_token);"
-                    ],
-                    "type": "text/javascript",
-                    "packages": {},
-                    "requests": {}
-                  }
-                }
-              ],
-              "request": {
-                "method": "POST",
-                "header": [
-                  {
-                    "key": "apikey",
-                    "value": "{{apikey}}",
-                    "type": "text"
-                  }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\r\n    \"email\": \"{{email_admin}}\",\r\n    \"password\": \"{{pwd_admin}}\"\r\n  }",
-                  "options": {
-                    "raw": {
-                      "language": "json"
-                    }
-                  }
-                },
-                "url": {
-                  "raw": "{{base_url}}/auth/v1/token?grant_type=password",
-                  "host": [
-                    "{{base_url}}"
-                  ],
-                  "path": [
-                    "auth",
-                    "v1",
-                    "token"
-                  ],
-                  "query": [
-                    {
-                      "key": "grant_type",
-                      "value": "password"
-                    }
-                  ]
-                }
-              },
-              "response": []
-            },
-            {
               "name": "invalid-login",
               "event": [
                 {
@@ -174,28 +91,44 @@
               "response": []
             },
             {
-              "name": "logout",
+              "name": "login",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test(\"Status code is 204\", function () {",
-                      "    pm.response.to.have.status(204);",
+                      "pm.test(\"Status code is 200\", function () {",
+                      "    pm.response.to.have.status(200);",
                       "});",
                       "",
                       "pm.test(\"Response time is under 3000ms\", function () {",
                       "    pm.expect(pm.response.responseTime).to.be.below(3000);",
                       "});",
                       "",
-                      "pm.test(\"Response body is empty\", function () {",
-                      "    pm.expect(pm.response.text()).to.be.empty;",
+                      "pm.test(\"Response is JSON\", function () {",
+                      "    pm.response.to.have.header(\"Content-Type\");",
+                      "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                       "});",
                       "",
-                      "// Limpa o token salvo no environment após o logout",
-                      "if (pm.response.code === 204) {",
-                      "    pm.environment.unset(\"access_token\");",
-                      "}"
+                      "pm.test(\"Response has access token and bearer type\", function () {",
+                      "    const json = pm.response.json();",
+                      "    pm.expect(json.access_token).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(json.token_type).to.eql(\"bearer\");",
+                      "    pm.expect(json.refresh_token).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(json.expires_in).to.be.a(\"number\");",
+                      "});",
+                      "",
+                      "pm.test(\"User object is valid\", function () {",
+                      "    const user = pm.response.json().user;",
+                      "    pm.expect(user).to.be.an(\"object\");",
+                      "    pm.expect(user.id).to.be.a(\"string\");",
+                      "    pm.expect(user.email).to.be.a(\"string\").and.include(\"@\");",
+                      "    pm.expect(user.role).to.eql(\"authenticated\");",
+                      "});",
+                      "",
+                      "const json = pm.response.json();",
+                      "pm.environment.set(\"access_token\", json.access_token);",
+                      "pm.environment.set(\"user_id\", json.user.id);"
                     ],
                     "type": "text/javascript",
                     "packages": {},
@@ -212,15 +145,30 @@
                     "type": "text"
                   }
                 ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"email\": \"{{email_admin}}\",\r\n    \"password\": \"{{pwd_admin}}\"\r\n  }",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
                 "url": {
-                  "raw": "{{base_url}}/auth/v1/logout",
+                  "raw": "{{base_url}}/auth/v1/token?grant_type=password",
                   "host": [
                     "{{base_url}}"
                   ],
                   "path": [
                     "auth",
                     "v1",
-                    "logout"
+                    "token"
+                  ],
+                  "query": [
+                    {
+                      "key": "grant_type",
+                      "value": "password"
+                    }
                   ]
                 }
               },
@@ -363,6 +311,3038 @@
                     "rest",
                     "v1",
                     "mensagens_templates"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "03- Services & Combos",
+          "item": [
+            {
+              "name": "service-a",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "pm.test(\"[03] Serviço avulso A criado e ID salvo\", function () {",
+                      "  pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "  pm.expect(row.eh_combo).to.eql(false);",
+                      "  pm.expect(row.duracao_min).to.eql(75);",
+                      "  pm.environment.set(\"servico_item_a_id\", row.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Limpeza de Pele\",\r\n  \"eh_combo\": false,\r\n  \"preco_padrao_centavos\": 18000,\r\n  \"duracao_min\": 75,\r\n  \"intervalo_retorno_dias\": 60,\r\n  \"ativo\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/servicos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "servicos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "service-b",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "pm.test(\"[03] Serviço avulso B criado e ID salvo\", function () {",
+                      "  pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "  pm.expect(row.eh_combo).to.eql(false);",
+                      "  pm.environment.set(\"servico_item_b_id\", row.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Acupuntura\",\r\n  \"eh_combo\": false,\r\n  \"preco_padrao_centavos\": 10000,\r\n  \"duracao_min\": 60,\r\n  \"intervalo_retorno_dias\": 7,\r\n  \"ativo\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/servicos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "servicos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "service-c",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "pm.test(\"[03] Serviço avulso C criado e ID salvo\", function () {",
+                      "  pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "  pm.expect(row.eh_combo).to.eql(false);",
+                      "  pm.environment.set(\"servico_item_c_id\", row.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Microagulhamento\",\r\n  \"eh_combo\": false,\r\n  \"preco_padrao_centavos\": 17000,\r\n  \"duracao_min\": 60,\r\n  \"intervalo_retorno_dias\": 15,\r\n  \"ativo\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/servicos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "servicos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "combo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "pm.test(\"[03] Combo criado e ID salvo\", function () {",
+                      "  pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "  pm.expect(row.eh_combo).to.eql(true);",
+                      "  pm.environment.set(\"combo_id\", row.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Combo Renovação Facial\",\r\n  \"eh_combo\": true,\r\n  \"preco_padrao_centavos\": 28000,\r\n  \"duracao_min\": 105,\r\n  \"intervalo_retorno_dias\": null,\r\n  \"ativo\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/servicos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "servicos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "combo-item",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const rows = pm.response.json();",
+                      "",
+                      "pm.test(\"[03] Dois itens vinculados ao combo\", function () {",
+                      "  pm.expect(rows).to.be.an(\"array\").with.lengthOf(2);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "[\r\n  {\r\n    \"combo_id\": \"{{combo_id}}\",\r\n    \"servico_item_id\": \"{{servico_item_a_id}}\"\r\n  },\r\n  {\r\n    \"combo_id\": \"{{combo_id}}\",\r\n    \"servico_item_id\": \"{{servico_item_b_id}}\"\r\n  }\r\n]",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/combo_itens",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "combo_itens"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "combo-item-duplicate",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Duplicidade bloqueada (400/409)\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([400, 409]);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Resposta JSON sem stack trace\", function () {",
+                      "  const json = pm.response.json();",
+                      "  pm.expect(json).to.be.an(\"object\");",
+                      "  pm.expect(pm.response.text()).to.not.include(\"at System.\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"combo_id\": \"{{combo_id}}\",\r\n  \"servico_item_id\": \"{{servico_item_a_id}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/combo_itens",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "combo_itens"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "combo-item-duplicate-combo",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Auto-vínculo / combo em combo bloqueado\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Sem vazamento de stack trace\", function () {",
+                      "  pm.expect(pm.response.text()).to.not.include(\"at System.\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"combo_id\": \"{{combo_id}}\",\r\n  \"servico_item_id\": \"{{combo_id}}\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/combo_itens",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "combo_itens"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "services",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const rows = pm.response.json();",
+                      "const ids = rows.map(r => r.id);",
+                      "const comboId = pm.environment.get(\"combo_id\");",
+                      "const itemBId = pm.environment.get(\"servico_item_b_id\");",
+                      "",
+                      "pm.test(\"[03] Lista ativa contém combo e respeita desativação\", function () {",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "  if (comboId) pm.expect(ids).to.include(comboId);",
+                      "  if (pm.environment.get(\"item_b_desativado\") === \"true\" && itemBId) {",
+                      "    pm.expect(ids).to.not.include(itemBId);",
+                      "  }",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/servicos?ativo=eq.true&order=nome.asc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "servicos"
+                  ],
+                  "query": [
+                    {
+                      "key": "ativo",
+                      "value": "eq.true"
+                    },
+                    {
+                      "key": "order",
+                      "value": "nome.asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "services-disable",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[03] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[03] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const data = pm.response.json();",
+                      "const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "pm.test(\"[03] Serviço marcado como inativo\", function () {",
+                      "  pm.expect(row.ativo).to.eql(false);",
+                      "  pm.environment.set(\"item_c_desativado\", \"true\");",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"ativo\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/servicos?id=eq.{{servico_item_c_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "servicos"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{servico_item_c_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "04- Clients",
+          "item": [
+            {
+              "name": "client",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[04] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response is JSON\", function () {",
+                      "  pm.response.to.have.header(\"Content-Type\");",
+                      "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Cliente criado, E.164 válido e ID salvo\", function () {",
+                      "  const raw = pm.response.text();",
+                      "  pm.expect(raw.trim(), \"Resposta vazia\").to.not.be.empty;",
+                      "",
+                      "  const data = JSON.parse(raw);",
+                      "  const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "  pm.expect(row, \"Registro ausente no retorno\").to.be.an(\"object\");",
+                      "  pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "  pm.expect(row.user_id).to.eql(pm.environment.get(\"user_id\"));",
+                      "  pm.expect(row.telefone_e164).to.match(/^\\d{10,15}$/);",
+                      "  pm.expect(row.aceita_mensagens).to.eql(true);",
+                      "",
+                      "  pm.environment.set(\"cliente_id\", row.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Livia Pereira Cunha\",\r\n  \"telefone_e164\": \"5516981703301\",\r\n  \"data_nascimento\": \"1991-08-14\",\r\n  \"aceita_mensagens\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/clientes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "clientes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "client-opt-out",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[04] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[04] Cliente opt-out salvo com aceita_mensagens=false\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(row.aceita_mensagens).to.eql(false);",
+                      "",
+                      "    pm.environment.set(\"cliente_optout_id\", row.id);",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[04] 201 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(201);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Fernanda Costa\",\r\n  \"telefone_e164\": \"5516999990002\",\r\n  \"data_nascimento\": \"1989-11-28\",\r\n  \"observacoes_gerais\": \"Solicitou não receber mensagens automáticas.\",\r\n  \"aceita_mensagens\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/clientes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "clientes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "client-invalid-fone",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[04] Telefone fora do padrão rejeitado\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[04] Resposta de erro sem stack trace\", function () {",
+                      "    pm.expect(raw).to.not.include(\"at System.\");",
+                      "    const json = JSON.parse(raw);",
+                      "    pm.expect(json).to.be.an(\"object\");",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"nome\": \"Cliente Inválido\",\r\n  \"telefone_e164\": \"(16) 99999-0001\",\r\n  \"data_nascimento\": \"1990-01-01\",\r\n  \"observacoes_gerais\": \"\",\r\n  \"aceita_mensagens\": true\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/clientes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "clientes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "clients",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[04] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "pm.test(\"[04] Listagem retorna array JSON válido\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  const rows = JSON.parse(raw);",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "",
+                      "  const ids = rows.map(r => r.id);",
+                      "  const clienteId = pm.environment.get(\"cliente_id\");",
+                      "  const optoutId = pm.environment.get(\"cliente_optout_id\");",
+                      "",
+                      "  if (clienteId) pm.expect(ids).to.include(clienteId);",
+                      "  if (optoutId) pm.expect(ids).to.include(optoutId);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/clientes?select=id,nome,telefone_e164,aceita_mensagens&order=nome.asc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "clientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "select",
+                      "value": "id,nome,telefone_e164,aceita_mensagens"
+                    },
+                    {
+                      "key": "order",
+                      "value": "nome.asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invalid-clients",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[04] Bloqueado sem token (401 ou 200 vazio)\", function () {",
+                      "  pm.expect([200, 401]).to.include(pm.response.code);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[04] Nenhum dado de cliente exposto\", function () {",
+                      "    const json = JSON.parse(raw);",
+                      "    if (pm.response.code === 200) {",
+                      "      pm.expect(json).to.be.an(\"array\").that.is.empty;",
+                      "    } else {",
+                      "      pm.expect(json).to.be.an(\"object\");",
+                      "      pm.expect(json.message).to.be.a(\"string\").and.not.empty;",
+                      "    }",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/clientes?select=id,nome",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "clientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "select",
+                      "value": "id,nome"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "client-up",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[04] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[04] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[04] Observação e opt-out atualizados\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    pm.expect(row.aceita_mensagens).to.eql(false);",
+                      "    pm.expect(row.observacoes_gerais).to.include(\"Alergia confirmada\");",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[04] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"observacoes_gerais\": \"Alergia confirmada a fragrância sintética.\",\r\n  \"aceita_mensagens\": false\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/clientes?id=eq.{{cliente_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "clientes"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{cliente_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "05- Schedule & Private Events",
+          "item": [
+            {
+              "name": "scheduling",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[05] Atendimento criado, valor editável salvo e ID gravado\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(row.eh_evento_particular).to.eql(false);",
+                      "    pm.expect(row.status).to.eql(\"AGENDADO\");",
+                      "    pm.expect(row.valor_cobrado_centavos).to.eql(15000);",
+                      "",
+                      "    pm.environment.set(\"agendamento_id\", row.id);",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[05] 201 sem corpo JSON (verifique Prefer: return=representation)\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(201);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"cliente_id\": \"{{cliente_id}}\",\r\n  \"servico_id\": \"{{servico_item_a_id}}\",\r\n  \"eh_evento_particular\": false,\r\n  \"status\": \"AGENDADO\",\r\n  \"forma_pagamento\": \"PIX\",\r\n  \"valor_cobrado_centavos\": 15000,\r\n  \"data_hora_inicio\": \"2026-12-23T10:00:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "reschedule",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[05] Horário remarcado mantendo status AGENDADO\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    const reqBody = pm.request.body && pm.request.body.raw ? JSON.parse(pm.request.body.raw) : {};",
+                      "    const expectedMs = Date.parse(reqBody.data_hora_inicio);",
+                      "    const actualMs = Date.parse(row.data_hora_inicio);",
+                      "",
+                      "    pm.expect(row.status).to.eql(\"AGENDADO\");",
+                      "    pm.expect(Number.isNaN(expectedMs), \"data_hora_inicio inválida no body\").to.be.false;",
+                      "    pm.expect(actualMs).to.eql(expectedMs);",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[05] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"data_hora_inicio\": \"2026-12-29T13:00:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos?id=eq.{{agendamento_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{agendamento_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "scheduling-done",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[05] Atendimento concluído\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row.status).to.eql(\"CONCLUIDO\");",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[05] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"CONCLUIDO\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos?id=eq.{{agendamento_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{agendamento_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "scheduling-particular-cancel",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[05] Evento particular cancelado\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row.status).to.eql(\"CANCELADO\");",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[05] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"CANCELADO\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos?id=eq.{{evento_particular_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{evento_particular_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "scheduling-client-service",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "pm.test(\"[05] Agenda contém atendimento e evento particular\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  const rows = JSON.parse(raw);",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "",
+                      "  const ids = rows.map(r => r.id);",
+                      "  const agId = pm.environment.get(\"agendamento_id\");",
+                      "  const evId = pm.environment.get(\"evento_particular_id\");",
+                      "",
+                      "  if (agId) pm.expect(ids).to.include(agId);",
+                      "  if (evId) pm.expect(ids).to.include(evId);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"cliente_id\": \"{{cliente_id}}\",\r\n  \"servico_id\": \"{{servico_item_a_id}}\",\r\n  \"eh_evento_particular\": false,\r\n  \"status\": \"AGENDADO\",\r\n  \"forma_pagamento\": \"PIX\",\r\n  \"valor_cobrado_centavos\": 15000,\r\n  \"data_hora_inicio\": \"2026-12-28T10:00:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos?select=*,clientes(nome),servicos(nome)&order=data_hora_inicio.asc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "select",
+                      "value": "*,clientes(nome),servicos(nome)"
+                    },
+                    {
+                      "key": "order",
+                      "value": "data_hora_inicio.asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "scheduling-particular",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[05] Evento particular criado sem vínculo de cliente/serviço\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(row.eh_evento_particular).to.eql(true);",
+                      "    pm.expect(row.cliente_id).to.be.oneOf([null, undefined]);",
+                      "    pm.expect(row.servico_id).to.be.oneOf([null, undefined]);",
+                      "",
+                      "    pm.environment.set(\"evento_particular_id\", row.id);",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[05] 201 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(201);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"cliente_id\": null,\r\n  \"servico_id\": null,\r\n  \"pacote_sessao_id\": null,\r\n  \"eh_evento_particular\": true,\r\n  \"titulo_evento\": \"Compromisso particular\",\r\n  \"status\": \"AGENDADO\",\r\n  \"forma_pagamento\": \"NENHUM\",\r\n  \"valor_cobrado_centavos\": 0,\r\n  \"data_hora_inicio\": \"2026-12-29T14:00:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "scheduling-particular-invalid",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[05] Evento particular inválido bloqueado\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]);",
+                      "});",
+                      "",
+                      "pm.test(\"[05] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[05] Resposta de erro sem stack trace\", function () {",
+                      "    pm.expect(raw).to.not.include(\"at System.\");",
+                      "    const json = JSON.parse(raw);",
+                      "    pm.expect(json).to.be.an(\"object\");",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"cliente_id\": \"{{cliente_id}}\",\r\n  \"servico_id\": \"{{servico_item_a_id}}\",\r\n  \"eh_evento_particular\": true,\r\n  \"titulo_evento\": \"Evento inválido\",\r\n  \"status\": \"AGENDADO\",\r\n  \"forma_pagamento\": \"PIX\",\r\n  \"valor_cobrado_centavos\": 5000,\r\n  \"data_hora_inicio\": \"2026-12-30T10:00:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "06- Packages",
+          "item": [
+            {
+              "name": "package",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[06] Status code is 200 or 201\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                      "});",
+                      "",
+                      "pm.test(\"[06] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[06] Pacote criado e ID salvo\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "    const pacoteId = typeof row === \"string\" ? row : (row?.pacote_id || row?.id);",
+                      "",
+                      "    pm.expect(pacoteId).to.be.a(\"string\").and.not.empty;",
+                      "    pm.environment.set(\"pacote_id\", pacoteId);",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[06] RPC sem corpo JSON\", function () {",
+                      "    pm.expect([200, 201]).to.include(pm.response.code);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_cliente_id\": \"{{cliente_id}}\",\r\n  \"p_servico_id\": \"{{servico_item_a_id}}\",\r\n  \"p_total_sessoes\": 4,\r\n  \"p_valor_total_centavos\": 56000,\r\n  \"p_forma_pagamento\": \"PIX\",\r\n  \"p_validade_ate\": \"2027-06-30\",\r\n  \"p_datas_sessoes\": [\r\n    \"2027-01-05T10:00:00-03:00\",\r\n    \"2027-01-12T10:00:00-03:00\"\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/rpc/criar_pacote_com_sessoes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "rpc",
+                    "criar_pacote_com_sessoes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "package-invalid",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[06] Parâmetros inválidos bloqueados na RPC\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([400, 409, 422]);",
+                      "});",
+                      "",
+                      "pm.test(\"[06] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[06] Resposta de erro sem stack trace\", function () {",
+                      "    pm.expect(raw).to.not.include(\"at System.\");",
+                      "    const json = JSON.parse(raw);",
+                      "    pm.expect(json).to.be.an(\"object\");",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_cliente_id\": \"{{cliente_id}}\",\r\n  \"p_servico_id\": \"{{servico_item_a_id}}\",\r\n  \"p_total_sessoes\": 0,\r\n  \"p_valor_total_centavos\": -100,\r\n  \"p_forma_pagamento\": \"PIX\",\r\n  \"p_validade_ate\": null,\r\n  \"p_datas_sessoes\": []\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/rpc/criar_pacote_com_sessoes",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "rpc",
+                    "criar_pacote_com_sessoes"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "packages",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[06] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[06] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "pm.test(\"[06] 4 sessões criadas (2 agendadas e 2 A_AGENDAR)\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  const rows = JSON.parse(raw);",
+                      "",
+                      "  pm.expect(rows).to.be.an(\"array\").with.lengthOf(4);",
+                      "",
+                      "  const agendadas = rows.filter(r => r.status === \"AGENDADO\" || r.agendamento_id !== null);",
+                      "  const aAgendar = rows.filter(r => r.status === \"A_AGENDAR\");",
+                      "",
+                      "  pm.expect(agendadas.length).to.eql(2);",
+                      "  pm.expect(aAgendar.length).to.eql(2);",
+                      "",
+                      "  if (agendadas[0]?.id) {",
+                      "    pm.environment.set(\"sessao_agendada_id\", agendadas[0].id);",
+                      "  }",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_cliente_id\": \"{{cliente_id}}\",\r\n  \"p_servico_id\": \"{{servico_item_a_id}}\",\r\n  \"p_total_sessoes\": 4,\r\n  \"p_valor_total_centavos\": 56000,\r\n  \"p_forma_pagamento\": \"PIX\",\r\n  \"p_validade_ate\": \"2027-06-30\",\r\n  \"p_datas_sessoes\": [\r\n    \"2027-01-05T10:00:00-03:00\",\r\n    \"2027-01-12T10:00:00-03:00\"\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/pacote_sessoes?pacote_id=eq.{{pacote_id}}&select=*&order=numero_sessao.asc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "pacote_sessoes"
+                  ],
+                  "query": [
+                    {
+                      "key": "pacote_id",
+                      "value": "eq.{{pacote_id}}"
+                    },
+                    {
+                      "key": "select",
+                      "value": "*"
+                    },
+                    {
+                      "key": "order",
+                      "value": "numero_sessao.asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "session",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[06] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[06] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "pm.test(\"[06] Sessões vinculadas a pacote não duplicam valor avulso\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  const rows = JSON.parse(raw);",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "",
+                      "  const sessoesPacote = rows.filter(r => r.pacote_sessao_id !== null);",
+                      "  sessoesPacote.forEach(r => {",
+                      "    pm.expect(r.valor_cobrado_centavos).to.eql(0);",
+                      "  });",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos?cliente_id=eq.{{cliente_id}}&select=id,pacote_sessao_id,valor_cobrado_centavos,status",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "cliente_id",
+                      "value": "eq.{{cliente_id}}"
+                    },
+                    {
+                      "key": "select",
+                      "value": "id,pacote_sessao_id,valor_cobrado_centavos,status"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "session-cancel",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[06] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[06] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[06] Sessão retornou para A_AGENDAR\", function () {",
+                      "    const data = JSON.parse(raw);",
+                      "    const row = Array.isArray(data) ? data[0] : data;",
+                      "",
+                      "    pm.expect(row.status).to.eql(\"A_AGENDAR\");",
+                      "    pm.expect(row.agendamento_id).to.be.oneOf([null, undefined]);",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[06] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"A_AGENDAR\",\r\n  \"agendamento_id\": null\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/pacote_sessoes?id=eq.{{sessao_agendada_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "pacote_sessoes"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{sessao_agendada_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "07- RPC",
+          "item": [
+            {
+              "name": "invoicing",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[07] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[07] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "pm.test(\"[07] Resumo de faturamento retorna JSON válido\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  pm.expect(contentType.toLowerCase()).to.include(\"application/json\");",
+                      "",
+                      "  const parsed = JSON.parse(raw);",
+                      "  const row = Array.isArray(parsed) ? parsed[0] : parsed;",
+                      "",
+                      "  pm.expect(row).to.be.an(\"object\");",
+                      "",
+                      "  const total =",
+                      "    row.total_centavos ??",
+                      "    row.faturamento_total_centavos ??",
+                      "    row.receita_total_centavos ??",
+                      "    row.valor_total_centavos;",
+                      "",
+                      "  pm.expect(total, \"Campo de total em centavos não encontrado\").to.be.a(\"number\").and.at.least(0);",
+                      "",
+                      "  if (row.total_avulsos_centavos !== undefined && row.total_pacotes_centavos !== undefined) {",
+                      "    pm.expect(row.total_avulsos_centavos + row.total_pacotes_centavos).to.eql(total);",
+                      "  }",
+                      "",
+                      "  pm.environment.set(\"resumo_faturamento_total\", total);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_data_inicio\": \"2026-12-01\",\r\n  \"p_data_fim\": \"2027-01-31\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/rpc/resumo_faturamento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "rpc",
+                    "resumo_faturamento"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invoicing Copy",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[07] Bloqueado sem token (401)\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                      "});",
+                      "",
+                      "pm.test(\"[07] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_data_inicio\": \"2026-12-01\",\r\n  \"p_data_fim\": \"2027-01-31\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/rpc/resumo_faturamento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "rpc",
+                    "resumo_faturamento"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invoicing-scheduling-particular",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[07] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[07] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "pm.test(\"[07] Eventos particulares e sessões de pacote não somam receita indevida\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  const rows = JSON.parse(raw);",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "",
+                      "  rows.forEach((r) => {",
+                      "    if (r.eh_evento_particular === true) {",
+                      "      pm.expect(r.valor_cobrado_centavos).to.eql(0);",
+                      "      pm.expect(r.forma_pagamento).to.eql(\"NENHUM\");",
+                      "    }",
+                      "    if (r.pacote_sessao_id !== null) {",
+                      "      pm.expect(r.valor_cobrado_centavos).to.eql(0);",
+                      "    }",
+                      "  });",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_data_inicio\": \"2026-12-01\",\r\n  \"p_data_fim\": \"2027-01-31\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/agendamentos?select=id,status,eh_evento_particular,pacote_sessao_id,forma_pagamento,valor_cobrado_centavos&status=neq.CANCELADO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "agendamentos"
+                  ],
+                  "query": [
+                    {
+                      "key": "select",
+                      "value": "id,status,eh_evento_particular,pacote_sessao_id,forma_pagamento,valor_cobrado_centavos"
+                    },
+                    {
+                      "key": "status",
+                      "value": "neq.CANCELADO"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invoicing-period",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[07] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[07] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[07] Período vazio retorna zero sem quebrar\", function () {",
+                      "    const parsed = JSON.parse(raw);",
+                      "    const row = Array.isArray(parsed) ? parsed[0] : parsed;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    const total =",
+                      "      row.total_centavos ??",
+                      "      row.faturamento_total_centavos ??",
+                      "      row.receita_total_centavos ??",
+                      "      row.valor_total_centavos ??",
+                      "      0;",
+                      "",
+                      "    pm.expect(total).to.eql(0);",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_data_inicio\": \"2020-01-01\",\r\n  \"p_data_fim\": \"2020-01-31\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/rpc/resumo_faturamento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "rpc",
+                    "resumo_faturamento"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "invoicing-invalid",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"[07] Intervalo inválido bloqueado ou zerado com segurança\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 400, 409, 422]);",
+                      "});",
+                      "",
+                      "pm.test(\"[07] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[07] Sem stack trace na resposta\", function () {",
+                      "    pm.expect(raw).to.not.include(\"at System.\");",
+                      "    const parsed = JSON.parse(raw);",
+                      "    const row = Array.isArray(parsed) ? parsed[0] : parsed;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    if (pm.response.code === 200) {",
+                      "      pm.expect(row.total_centavos).to.eql(0);",
+                      "    }",
+                      "  });",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"p_data_inicio\": \"2027-02-28\",\r\n  \"p_data_fim\": \"2027-01-01\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/rpc/resumo_faturamento",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "rpc",
+                    "resumo_faturamento"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "08- Messages",
+          "item": [
+            {
+              "name": "messages",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "pm.test(\"[08] Fila pendente retorna array válido e salva ID\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  pm.expect(contentType.toLowerCase()).to.include(\"application/json\");",
+                      "",
+                      "  const rows = JSON.parse(raw);",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "",
+                      "  rows.forEach((row) => {",
+                      "    pm.expect(row.status).to.eql(\"PENDENTE\");",
+                      "    if (row.clientes) {",
+                      "      pm.expect(row.clientes.aceita_mensagens).to.not.eql(false);",
+                      "    }",
+                      "  });",
+                      "",
+                      "  if (rows.length > 0 && rows[0].id) {",
+                      "    pm.environment.set(\"mensagem_fila_id\", rows[0].id);",
+                      "  }",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila?status=eq.PENDENTE&select=*,clientes(nome,telefone_e164,aceita_mensagens)&order=data_referencia.asc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "eq.PENDENTE"
+                    },
+                    {
+                      "key": "select",
+                      "value": "*,clientes(nome,telefone_e164,aceita_mensagens)"
+                    },
+                    {
+                      "key": "order",
+                      "value": "data_referencia.asc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "messages-invalid-token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Sem exposição de fila sem token\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([200, 401, 403]);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (pm.response.code === 200 && raw) {",
+                      "  pm.test(\"[08] Array vazio quando RLS bloqueia anon\", function () {",
+                      "    const json = JSON.parse(raw);",
+                      "    pm.expect(json).to.be.an(\"array\").that.is.empty;",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila?select=id",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ],
+                  "query": [
+                    {
+                      "key": "select",
+                      "value": "id"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "messages-historic",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "pm.test(\"[08] Histórico retorna apenas itens tratados\", function () {",
+                      "  pm.expect(raw).to.not.be.empty;",
+                      "  const rows = JSON.parse(raw);",
+                      "  pm.expect(rows).to.be.an(\"array\");",
+                      "",
+                      "  rows.forEach((row) => {",
+                      "    pm.expect(row.status).to.be.oneOf([\"ENVIADA\", \"IGNORADA\"]);",
+                      "  });",
+                      "});"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila?status=in.(ENVIADA,IGNORADA)&select=id,cliente_id,tipo,status,data_referencia,tratada_em,motivo_ignorado&order=data_referencia.desc",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "in.(ENVIADA,IGNORADA)"
+                    },
+                    {
+                      "key": "select",
+                      "value": "id,cliente_id,tipo,status,data_referencia,tratada_em,motivo_ignorado"
+                    },
+                    {
+                      "key": "order",
+                      "value": "data_referencia.desc"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "message",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Status code is 201\", function () {",
+                      "  pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "pm.test(\"[08] 201 retornou representação JSON\", function () {",
+                      "  pm.expect(raw, \"Resposta vazia\").to.not.be.empty;",
+                      "  pm.expect(contentType.toLowerCase()).to.include(\"application/json\");",
+                      "});",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[08] Mensagem inserida na fila e ID salvo\", function () {",
+                      "    const parsed = JSON.parse(raw);",
+                      "    const row = Array.isArray(parsed) ? parsed[0] : parsed;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    pm.expect(row.id).to.be.a(\"string\").and.not.empty;",
+                      "    pm.expect(row.status).to.eql(\"PENDENTE\");",
+                      "",
+                      "    pm.environment.set(\"mensagem_fila_id\", row.id);",
+                      "    console.log(\"mensagem_fila_id salva:\", row.id);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const baseStr = pm.environment.get(\"fila_data_ref\") || new Date().toISOString().slice(0, 10);",
+                      "const currentDate = new Date(`${baseStr}T00:00:00Z`);",
+                      "",
+                      "currentDate.setUTCDate(currentDate.getUTCDate() + 1);",
+                      "",
+                      "const nextDate = currentDate.toISOString().slice(0, 10);",
+                      "pm.environment.set(\"fila_data_ref\", nextDate);",
+                      "pm.variables.set(\"data_referencia_auto\", nextDate);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"user_id\": \"{{user_id}}\",\r\n  \"cliente_id\": \"{{cliente_id}}\",\r\n  \"tipo\": \"ANIVERSARIO\",\r\n  \"status\": \"PENDENTE\",\r\n  \"data_referencia\": \"{{data_referencia_auto}}\",\r\n  \"texto_mensagem\": \"Olá! Passando para desejar um feliz aniversário.\",\r\n  \"wa_me_url\": \"https://wa.me/5516999999999?text=Ol%C3%A1!%20Passando%20para%20desejar%20um%20feliz%20anivers%C3%A1rio.\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "message-duplicate",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Duplicidade bloqueada (409/400)\", function () {",
+                      "  pm.expect(pm.response.code).to.be.oneOf([400, 403, 409]);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "if (raw) {",
+                      "  pm.test(\"[08] Erro sem stack trace\", function () {",
+                      "    pm.expect(raw).to.not.include(\"at System.\");",
+                      "    const json = JSON.parse(raw);",
+                      "    pm.expect(json).to.be.an(\"object\");",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENVIADA\",\r\n  \"tratada_em\": \"2026-12-29T17:30:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "message-send",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[08] Mensagem marcada como ENVIADA\", function () {",
+                      "    const parsed = JSON.parse(raw);",
+                      "    const row = Array.isArray(parsed) ? parsed[0] : parsed;",
+                      "",
+                      "    pm.expect(row).to.be.an(\"object\");",
+                      "    pm.expect(row.status).to.eql(\"ENVIADA\");",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[08] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"ENVIADA\",\r\n  \"tratada_em\": \"2026-12-31T17:30:00-03:00\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila?id=eq.{{mensagem_fila_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{mensagem_fila_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "message-ignore",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"[08] Status code is 200\", function () {",
+                      "  pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test(\"[08] Response time is under 3000ms\", function () {",
+                      "  pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "const raw = pm.response.text().trim();",
+                      "const contentType = pm.response.headers.get(\"Content-Type\") || \"\";",
+                      "",
+                      "if (raw && contentType.toLowerCase().includes(\"application/json\")) {",
+                      "  pm.test(\"[08] Mensagem marcada como IGNORADA\", function () {",
+                      "    const parsed = JSON.parse(raw);",
+                      "    const row = Array.isArray(parsed) ? parsed[0] : parsed;",
+                      "",
+                      "    pm.expect(row.status).to.eql(\"IGNORADA\");",
+                      "  });",
+                      "} else {",
+                      "  pm.test(\"[08] 200 sem corpo JSON\", function () {",
+                      "    pm.expect(pm.response.code).to.eql(200);",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}"
+                  },
+                  {
+                    "key": "Prefer",
+                    "value": "{{prefer}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"status\": \"IGNORADA\",\r\n  \"motivo_ignorado\": \"ja_combinado_whatsapp\"\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/rest/v1/mensagens_fila?id=eq.{{mensagem_fila_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "rest",
+                    "v1",
+                    "mensagens_fila"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "eq.{{mensagem_fila_id}}"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "99- Logout",
+          "item": [
+            {
+              "name": "logout",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Status code is 204\", function () {",
+                      "    pm.response.to.have.status(204);",
+                      "});",
+                      "",
+                      "pm.test(\"Response time is under 3000ms\", function () {",
+                      "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                      "});",
+                      "",
+                      "pm.test(\"Response body is empty\", function () {",
+                      "    pm.expect(pm.response.text()).to.be.empty;",
+                      "});",
+                      "",
+                      "// Limpa o token salvo no environment após o logout",
+                      "if (pm.response.code === 204) {",
+                      "    pm.environment.unset(\"access_token\");",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "apikey",
+                    "value": "{{apikey}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/auth/v1/logout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "v1",
+                    "logout"
                   ]
                 }
               },

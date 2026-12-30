@@ -1,0 +1,10 @@
+# Visual Studio local cache e índices
+.vs/
+*.user
+*.suo
+
+# Variáveis de ambiente e segredos
+.env
+.env.local
+.env.*.local
+!.env.example
